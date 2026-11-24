@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#120a08"/>
+<title>空气小提琴 · Air Violin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --stage:#120a08;
+  --stage-mid:#1c100c;
+  --wood:#7a3d18;
+  --wood-lit:#a85a28;
+  --amber:#e8a838;
+  --amber-dim:#a87828;
+  --ebony:#1a1210;
+  --rosin:#d4a574;
+  --ivory:#f2e8d8;
+  --glow:rgba(232,168,56,.4);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--stage);color:var(--ivory);font-family:Sora,sans-serif}
+body{
+  background:
+    radial-gradient(110% 70% at 50% -5%, rgba(232,168,56,.16), transparent 52%),
+    radial-gradient(80% 55% at 90% 90%, rgba(122,61,24,.4), transparent 48%),
+    radial-gradient(60% 40% at 10% 70%, rgba(80,30,20,.35), transparent 45%),
+    linear-gradient(168deg, #2a1610 0%, #120a08 45%, #0e0a0c 100%);
+}
+
+#app{height:100%;display:flex;flex-direction:column;position:relative}
+
+/* —— Start —— */
+#start{
+  position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:calc(1.5rem + var(--safe-top)) 1.25rem calc(1.5rem + var(--safe-bottom));
+  text-align:center;
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 28%, rgba(232,168,56,.18), transparent 58%),
+    linear-gradient(180deg, rgba(18,10,8,.5), rgba(18,10,8,.94));
+  transition:opacity .5s ease,visibility .5s;
+}
+#start.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#start .hero-mark{
+  width:min(58vw,220px);height:min(58vw,220px);margin-bottom:1.2rem;
+  filter:drop-shadow(0 14px 32px rgba(0,0,0,.5));
+  animation:breathe 3.4s ease-in-out infinite;
+}
+#start h1{
+  font-family:"Bodoni Moda",serif;font-weight:700;font-size:clamp(2.5rem,11vw,3.8rem);
+  letter-spacing:.06em;line-height:1.05;color:var(--ivory);
+  text-shadow:0 2px 28px rgba(232,168,56,.28);
+}
+#start .en{
+  margin-top:.35rem;font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;
+  color:var(--amber);font-weight:500;
+}
+#start .tag{
+  margin-top:1.1rem;max-width:19rem;font-size:.92rem;line-height:1.5;
+  color:rgba(242,232,216,.75);font-weight:400;
+}
+#start .cta{
+  margin-top:1.7rem;display:flex;flex-direction:column;gap:.7rem;align-items:center;width:100%;max-width:16rem;
+}
+button.primary{
+  width:100%;border:0;border-radius:999px;padding:.95rem 1.4rem;
+  background:linear-gradient(135deg, #f0b848, #c48420);
+  color:var(--ebony);font-family:Sora,sans-serif;font-weight:700;font-size:1.05rem;
+  box-shadow:0 8px 28px rgba(232,168,56,.35);cursor:pointer;
+  transition:transform .15s ease,filter .15s;
+}
+button.primary:active{transform:scale(.97);filter:brightness(.95)}
+button.ghost{
+  background:transparent;border:1px solid rgba(232,168,56,.45);color:var(--amber);
+  border-radius:999px;padding:.7rem 1.2rem;font-family:Sora,sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;
+}
+.hint{margin-top:1.2rem;font-size:.7rem;color:rgba(242,232,216,.42);line-height:1.5;max-width:18rem}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.02)}}
+
+/* —— Play —— */
+#play{flex:1;display:flex;flex-direction:column;padding:calc(.5rem + var(--safe-top)) .7rem calc(.5rem + var(--safe-bottom));min-height:0;opacity:0;pointer-events:none;transition:opacity .45s}
+#play.on{opacity:1;pointer-events:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-shrink:0}
+.brand-mini{font-family:"Bodoni Moda",serif;font-size:1.05rem;color:var(--amber);letter-spacing:.08em}
+.status-row{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end}
+.chip{
+  font-size:.58rem;padding:.18rem .45rem;border-radius:999px;
+  border:1px solid rgba(232,168,56,.25);color:rgba(242,232,216,.5);background:rgba(0,0,0,.28);
+  display:none;align-items:center;gap:.2rem;cursor:default;
+}
+.chip.show{display:flex}
+.chip.active{color:#e8c878;border-color:#a87828;background:rgba(122,61,24,.5)}
+.chip.need{display:flex;cursor:pointer;color:var(--amber);border-color:rgba(232,168,56,.5)}
+
+.bow-meter{
+  margin-top:.4rem;height:.32rem;border-radius:999px;background:rgba(0,0,0,.4);
+  overflow:hidden;position:relative;flex-shrink:0;
+}
+.bow-meter > i{
+  position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg, var(--amber-dim), var(--amber));
+  box-shadow:0 0 12px var(--glow);
+  transition:width .06s linear;
+}
+
+.stage{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  position:relative;margin:.3rem 0;
+}
+.violin{
+  width:min(88vw,340px);aspect-ratio:.42/1;position:relative;
+  filter:drop-shadow(0 18px 36px rgba(0,0,0,.55));
+}
+.violin svg{width:100%;height:100%;display:block}
+.note-flash{
+  position:absolute;left:50%;top:4%;transform:translateX(-50%);
+  font-family:"Bodoni Moda",serif;font-size:1.7rem;color:var(--amber);
+  opacity:0;pointer-events:none;transition:opacity .12s;
+  text-shadow:0 0 22px var(--glow);letter-spacing:.04em;
+}
+.note-flash.on{opacity:1}
+.bow-hint{
+  position:absolute;bottom:2%;left:50%;transform:translateX(-50%);
+  font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(242,232,216,.35);
+}
+
+.bow-rail{
+  position:absolute;right:4%;top:18%;bottom:18%;width:14px;
+  border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(232,168,56,.2);
+  touch-action:none;cursor:ns-resize;
+}
+.bow-stick{
+  position:absolute;left:1px;right:1px;height:28%;
+  border-radius:6px;
+  background:linear-gradient(180deg, #c9a060, #8a6030 40%, #5a3818);
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+  top:36%;
+  transition:top .05s linear, box-shadow .1s;
+}
+.bow-rail.active .bow-stick{box-shadow:0 0 14px var(--glow)}
+
+.controls{
+  display:grid;grid-template-columns:1.1fr 1fr;gap:.45rem;flex-shrink:0;
+  max-height:38vh;
+}
+.panel{display:flex;flex-direction:column;gap:.3rem;min-height:0}
+.panel h2{
+  font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(232,168,56,.65);font-weight:600;padding-left:.1rem;
+}
+.string-row{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem;
+}
+.str-btn{
+  border:0;border-radius:.55rem;padding:.55rem .2rem;cursor:pointer;
+  font-family:Sora,sans-serif;font-weight:700;font-size:.95rem;
+  color:var(--ivory);background:linear-gradient(160deg, #3a2218, #1e120e);
+  border:1px solid rgba(232,168,56,.2);
+  transition:transform .08s,box-shadow .08s,background .1s;
+}
+.str-btn.on{
+  background:linear-gradient(160deg, #8a4820, #5a2e12);
+  border-color:var(--amber);box-shadow:0 0 16px rgba(232,168,56,.3);
+  color:var(--amber);
+}
+.str-btn:active{transform:scale(.96)}
+.pos-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:.28rem;flex:1;
+}
+.pos-btn{
+  border:0;border-radius:.5rem;cursor:pointer;font-family:Sora,sans-serif;
+  font-size:.72rem;font-weight:600;color:rgba(242,232,216,.7);
+  background:rgba(0,0,0,.28);border:1px solid rgba(212,165,116,.18);
+  min-height:2.4rem;transition:transform .08s,background .1s,color .1s;
+}
+.pos-btn.on{
+  background:rgba(232,168,56,.22);border-color:var(--amber);color:var(--amber);
+}
+.pos-btn:active{transform:scale(.96)}
+.bow-btns{display:grid;grid-template-columns:1fr 1fr;gap:.3rem}
+.act-btn{
+  border:0;border-radius:.55rem;padding:.7rem .4rem;cursor:pointer;
+  font-family:Sora,sans-serif;font-weight:600;font-size:.78rem;
+  color:var(--ivory);background:linear-gradient(160deg, #2a1a14, #140e0c);
+  border:1px solid rgba(232,168,56,.25);
+}
+.act-btn.hold{background:linear-gradient(160deg, #6a3a18, #3a200e);border-color:var(--amber)}
+.act-btn:active{transform:scale(.97)}
+.vib-on{color:var(--amber)!important;border-color:var(--amber)!important}
+
+/* watch */
+@media(max-width:280px),(max-height:300px){
+  #start h1{font-size:1.4rem}#start .en{font-size:.55rem;letter-spacing:.2em}
+  #start .tag,.hint,#start .cta button.ghost{display:none}
+  #start .hero-mark{width:72px;height:72px;margin-bottom:.5rem}
+  button.primary{font-size:.75rem;padding:.55rem .8rem}
+  .brand-mini{font-size:.7rem}
+  .chip{font-size:.45rem;padding:.1rem .28rem}
+  .note-flash{font-size:1rem}
+  .violin{width:min(70vw,140px)}
+  .bow-rail{width:8px}
+  .controls{max-height:48vh;grid-template-columns:1fr}
+  .panel h2{font-size:.45rem}
+  .str-btn{font-size:.7rem;padding:.35rem .1rem}
+  .pos-btn{min-height:1.6rem;font-size:.55rem}
+  .act-btn{font-size:.55rem;padding:.4rem .2rem}
+  .bow-hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="start">
+    <svg class="hero-mark" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#c47838"/><stop offset="50%" stop-color="#8a4820"/><stop offset="100%" stop-color="#5a2a10"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="100" cy="128" rx="48" ry="58" fill="url(#woodG)"/>
+      <ellipse cx="100" cy="72" rx="36" ry="42" fill="url(#woodG)"/>
+      <rect x="94" y="18" width="12" height="58" rx="3" fill="#2a1810"/>
+      <rect x="88" y="12" width="24" height="10" rx="2" fill="#1a1008"/>
+      <path d="M78 118 Q100 108 122 118 Q100 148 78 118Z" fill="#1a1008" opacity=".55"/>
+      <line x1="100" y1="30" x2="100" y2="155" stroke="#e8c878" stroke-width="1.2" opacity=".7"/>
+      <line x1="100" y1="48" x2="168" y2="28" stroke="#d4a574" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="172" cy="26" r="4" fill="#e8a838"/>
+    </svg>
+    <h1>空气小提琴</h1>
+    <div class="en">Air Violin</div>
+    <p class="tag">虚空中运弓——戒指按指选弦，手杖拉出绵长琴音。</p>
+    <div class="cta">
+      <button class="primary" id="btn-start" type="button">开始演奏</button>
+      <button class="ghost" id="btn-sensors" type="button">启用动作传感器</button>
+    </div>
+    <p class="hint">手机拖动右侧弓轨运弓 · 戒指左右换弦、上下换把 · 手杖挥动运弓、轻敲拨弦</p>
+  </div>
+
+  <div id="play">
+    <div class="topbar">
+      <div class="brand-mini">空气小提琴</div>
+      <div class="status-row">
+        <div class="chip" id="ring-status">💍</div>
+        <div class="chip" id="cane-status">🦯</div>
+        <div class="chip" id="vib-status">vibrato</div>
+      </div>
+    </div>
+    <div class="bow-meter" aria-hidden="true"><i id="bow-fill"></i></div>
+
+    <div class="stage">
+      <div class="note-flash" id="note-flash">—</div>
+      <div class="violin" id="violin-body">
+        <svg viewBox="0 0 160 380" aria-hidden="true">
+          <defs>
+            <linearGradient id="bodyWood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b86830"/>
+              <stop offset="45%" stop-color="#8a4420"/>
+              <stop offset="100%" stop-color="#4a220e"/>
+            </linearGradient>
+            <linearGradient id="fb" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2a1c14"/><stop offset="100%" stop-color="#0e0a08"/>
+            </linearGradient>
+          </defs>
+          <!-- lower bout -->
+          <ellipse cx="80" cy="278" rx="58" ry="72" fill="url(#bodyWood)"/>
+          <!-- upper bout -->
+          <ellipse cx="80" cy="168" rx="42" ry="52" fill="url(#bodyWood)"/>
+          <!-- C-bout waist shade -->
+          <path d="M38 210 Q80 198 122 210 Q80 248 38 210Z" fill="#3a1a0c" opacity=".35"/>
+          <!-- f-holes -->
+          <path d="M48 240 q4-18 2-32 m0 0 q8 4 6 20" fill="none" stroke="#1a1008" stroke-width="3" stroke-linecap="round"/>
+          <path d="M112 240 q-4-18 -2-32 m0 0 q-8 4 -6 20" fill="none" stroke="#1a1008" stroke-width="3" stroke-linecap="round"/>
+          <!-- fingerboard -->
+          <rect x="68" y="28" width="24" height="168" rx="3" fill="url(#fb)"/>
+          <!-- nut / pegbox -->
+          <rect x="64" y="14" width="32" height="18" rx="2" fill="#1a1008"/>
+          <circle cx="70" cy="20" r="3" fill="#c9a060"/><circle cx="90" cy="20" r="3" fill="#c9a060"/>
+          <circle cx="70" cy="28" r="3" fill="#c9a060"/><circle cx="90" cy="28" r="3" fill="#c9a060"/>
+          <!-- bridge -->
+          <rect x="62" y="248" width="36" height="5" rx="1" fill="#d4a574"/>
+          <!-- tailpiece -->
+          <path d="M70 300 L90 300 L86 330 L74 330Z" fill="#1a1008"/>
+          <!-- strings -->
+          <g id="svg-strings" stroke="#e8d8b0" stroke-width="1.1" opacity=".85">
+            <line class="s0" x1="74" y1="32" x2="74" y2="302"/>
+            <line class="s1" x1="78" y1="32" x2="78" y2="302"/>
+            <line class="s2" x1="82" y1="32" x2="82" y2="302"/>
+            <line class="s3" x1="86" y1="32" x2="86" y2="302"/>
+          </g>
+          <!-- glowing active string overlay -->
+          <line id="active-string" x1="74" y1="32" x2="74" y2="302" stroke="#e8a838" stroke-width="2.2" opacity="0"/>
+        </svg>
+      </div>
+      <div class="bow-rail" id="bow-rail" title="拖动运弓">
+        <div class="bow-stick" id="bow-stick"></div>
+      </div>
+      <div class="bow-hint" id="bow-hint">拖动运弓</div>
+    </div>
+
+    <div class="controls">
+      <div class="panel">
+        <h2>指板 · Strings</h2>
+        <div class="string-row" id="string-row"></div>
+        <h2>把位 · Position</h2>
+        <div class="pos-grid" id="pos-grid"></div>
+      </div>
+      <div class="panel">
+        <h2>运弓 · Bow</h2>
+        <div class="bow-btns">
+          <button class="act-btn" id="btn-bow" type="button">按住运弓</button>
+          <button class="act-btn" id="btn-pizz" type="button">拨弦 Pizz</button>
+        </div>
+        <button class="act-btn" id="btn-vib" type="button" style="margin-top:.3rem">颤音 Vibrato</button>
+        <p style="font-size:.58rem;color:rgba(242,232,216,.35);margin-top:.35rem;line-height:1.45;letter-spacing:.02em">
+          ←→ 换弦 · ↑↓ 换把 · 空格运弓 · P 拨弦 · V 颤音
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ===== Tuning: GDAE, first-position friendly scale steps ===== */
+  const STRINGS = [
+    { id: 'G', midi: 55, label: 'G' },
+    { id: 'D', midi: 62, label: 'D' },
+    { id: 'A', midi: 69, label: 'A' },
+    { id: 'E', midi: 76, label: 'E' },
+  ];
+  const POS_SEMIS = [0, 2, 3, 5, 7, 8, 10, 12];
+  const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+  const midiToFreq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const midiToName = (m) => NOTE_NAMES[((m % 12) + 12) % 12] + Math.floor(m / 12 - 1);
+
+  const state = {
+    playing: false,
+    stringIdx: 2, // A
+    posIdx: 0,
+    bow: 0,         // 0..1 energy
+    bowDir: 1,      // +1 downbow, -1 upbow
+    vibrato: true,
+    muted: false,
+  };
+
+  let ctx = null, master = null, bowGain = null, voice = null;
+  let noiseNode = null, noiseGain = null, filter = null, vibLfo = null, vibGain = null;
+
+  function currentMidi() {
+    return STRINGS[state.stringIdx].midi + POS_SEMIS[state.posIdx];
+  }
+
+  function ensureAudio() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    master = ctx.createGain();
+    master.gain.value = 0.55;
+    master.connect(ctx.destination);
+
+    bowGain = ctx.createGain();
+    bowGain.gain.value = 0.0001;
+    bowGain.connect(master);
+
+    filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1800;
+    filter.Q.value = 0.9;
+    filter.connect(bowGain);
+
+    // Dual detuned saws → violin-ish body
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o1.type = 'sawtooth';
+    o2.type = 'sawtooth';
+    const g1 = ctx.createGain();
+    const g2 = ctx.createGain();
+    g1.gain.value = 0.38;
+    g2.gain.value = 0.28;
+    o1.connect(g1); o2.connect(g2);
+    g1.connect(filter); g2.connect(filter);
+
+    // Soft square harmonic
+    const o3 = ctx.createOscillator();
+    o3.type = 'triangle';
+    const g3 = ctx.createGain();
+    g3.gain.value = 0.12;
+    o3.connect(g3); g3.connect(filter);
+
+    // Bow noise / rasp
+    const bufLen = ctx.sampleRate * 2;
+    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) data[i] = Math.random() * 2 - 1;
+    noiseNode = ctx.createBufferSource();
+    noiseNode.buffer = buf;
+    noiseNode.loop = true;
+    const nFilter = ctx.createBiquadFilter();
+    nFilter.type = 'bandpass';
+    nFilter.frequency.value = 2400;
+    nFilter.Q.value = 0.6;
+    noiseGain = ctx.createGain();
+    noiseGain.gain.value = 0.0001;
+    noiseNode.connect(nFilter);
+    nFilter.connect(noiseGain);
+    noiseGain.connect(bowGain);
+
+    vibLfo = ctx.createOscillator();
+    vibLfo.frequency.value = 5.5;
+    vibGain = ctx.createGain();
+    vibGain.gain.value = 0;
+    vibLfo.connect(vibGain);
+    vibGain.connect(o1.frequency);
+    vibGain.connect(o2.frequency);
+    vibGain.connect(o3.frequency);
+
+    const f = midiToFreq(currentMidi());
+    o1.frequency.value = f;
+    o2.frequency.value = f * 1.003;
+    o3.frequency.value = f * 2.002;
+
+    o1.start(); o2.start(); o3.start(); vibLfo.start(); noiseNode.start();
+
+    voice = { o1, o2, o3, g1, g2, g3, nFilter };
+  }
+
+  function setFreq(midi, glide = 0.04) {
+    if (!voice || !ctx) return;
+    const f = midiToFreq(midi);
+    const now = ctx.currentTime;
+    voice.o1.frequency.setTargetAtTime(f, now, glide);
+    voice.o2.frequency.setTargetAtTime(f * 1.003, now, glide);
+    voice.o3.frequency.setTargetAtTime(f * 2.002, now, glide);
+    vibGain.gain.setTargetAtTime(state.vibrato ? f * 0.006 : 0, now, 0.08);
+  }
+
+  function applyBow() {
+    if (!bowGain || !ctx) return;
+    const now = ctx.currentTime;
+    const e = state.muted ? 0 : Math.min(1, state.bow);
+    const target = e < 0.04 ? 0.0001 : 0.08 + e * 0.42;
+    bowGain.gain.setTargetAtTime(target, now, 0.045);
+    if (noiseGain) noiseGain.gain.setTargetAtTime(e < 0.04 ? 0.0001 : 0.01 + e * 0.035, now, 0.05);
+    if (filter) filter.frequency.setTargetAtTime(900 + e * 3200, now, 0.06);
+    document.getElementById('bow-fill').style.width = (e * 100) + '%';
+  }
+
+  function decayBow(dt = 0.016) {
+    if (state.bow > 0) {
+      state.bow = Math.max(0, state.bow - dt * 1.8);
+      applyBow();
+      updateBowVisual();
+    }
+  }
+
+  function injectBow(amount, dir) {
+    if (dir !== undefined) state.bowDir = dir;
+    state.bow = Math.min(1, state.bow + amount);
+    applyBow();
+    updateBowVisual();
+    flashNote();
+  }
+
+  function pizzicato() {
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    const f = midiToFreq(currentMidi());
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const fl = ctx.createBiquadFilter();
+    o.type = 'triangle';
+    o.frequency.value = f;
+    fl.type = 'lowpass';
+    fl.frequency.value = 2200;
+    o.connect(fl); fl.connect(g); g.connect(master);
+    const now = ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.45, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    o.start(now); o.stop(now + 0.6);
+    flashNote(true);
+  }
+
+  function flashNote(pizz) {
+    const el = document.getElementById('note-flash');
+    el.textContent = midiToName(currentMidi()) + (pizz ? ' · pizz' : '');
+    el.classList.add('on');
+    clearTimeout(flashNote._t);
+    flashNote._t = setTimeout(() => el.classList.remove('on'), pizz ? 500 : 280);
+  }
+
+  function updateBowVisual() {
+    const stick = document.getElementById('bow-stick');
+    const rail = document.getElementById('bow-rail');
+    const travel = 72; // %
+    const mid = 14;
+    const t = mid + (1 - state.bow) * (state.bowDir > 0 ? travel * 0.15 : -travel * 0.15) + (state.bowDir > 0 ? state.bow * 8 : -state.bow * 8);
+    stick.style.top = Math.max(4, Math.min(68, 36 - state.bowDir * state.bow * 28)) + '%';
+    rail.classList.toggle('active', state.bow > 0.08);
+    // Highlight active string
+    const xs = [74, 78, 82, 86];
+    const line = document.getElementById('active-string');
+    line.setAttribute('x1', xs[state.stringIdx]);
+    line.setAttribute('x2', xs[state.stringIdx]);
+    line.setAttribute('opacity', state.bow > 0.05 ? String(0.4 + state.bow * 0.6) : '0');
+  }
+
+  function selectString(i) {
+    state.stringIdx = Math.max(0, Math.min(3, i));
+    setFreq(currentMidi());
+    syncUI();
+    flashNote();
+  }
+  function selectPos(i) {
+    state.posIdx = Math.max(0, Math.min(POS_SEMIS.length - 1, i));
+    setFreq(currentMidi());
+    syncUI();
+    flashNote();
+  }
+  function toggleVibrato() {
+    state.vibrato = !state.vibrato;
+    setFreq(currentMidi());
+    syncUI();
+  }
+
+  /* ===== UI build ===== */
+  const stringRow = document.getElementById('string-row');
+  const posGrid = document.getElementById('pos-grid');
+  STRINGS.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'str-btn';
+    b.type = 'button';
+    b.textContent = s.label;
+    b.dataset.i = String(i);
+    b.addEventListener('click', () => selectString(i));
+    stringRow.appendChild(b);
+  });
+  POS_SEMIS.forEach((semi, i) => {
+    const b = document.createElement('button');
+    b.className = 'pos-btn';
+    b.type = 'button';
+    b.textContent = i === 0 ? '空弦' : '+' + semi;
+    b.dataset.i = String(i);
+    b.addEventListener('click', () => selectPos(i));
+    posGrid.appendChild(b);
+  });
+
+  function syncUI() {
+    [...stringRow.children].forEach((el, i) => el.classList.toggle('on', i === state.stringIdx));
+    [...posGrid.children].forEach((el, i) => {
+      el.classList.toggle('on', i === state.posIdx);
+      const midi = STRINGS[state.stringIdx].midi + POS_SEMIS[i];
+      el.textContent = i === 0 ? '空弦 ' + midiToName(midi) : midiToName(midi);
+    });
+    document.getElementById('btn-vib').classList.toggle('vib-on', state.vibrato);
+    const vs = document.getElementById('vib-status');
+    vs.classList.toggle('show', true);
+    vs.classList.toggle('active', state.vibrato);
+    vs.textContent = state.vibrato ? 'vib on' : 'vib off';
+    updateBowVisual();
+  }
+
+  /* ===== Bow rail drag ===== */
+  const rail = document.getElementById('bow-rail');
+  let bowDragging = false, lastY = 0;
+  function onBowPointer(y) {
+    const dy = y - lastY;
+    lastY = y;
+    if (Math.abs(dy) < 0.5) return;
+    const dir = dy > 0 ? 1 : -1;
+    injectBow(Math.min(0.35, Math.abs(dy) / 40), dir);
+  }
+  rail.addEventListener('pointerdown', (e) => {
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    bowDragging = true;
+    lastY = e.clientY;
+    rail.setPointerCapture(e.pointerId);
+    injectBow(0.25, 1);
+  });
+  rail.addEventListener('pointermove', (e) => {
+    if (!bowDragging) return;
+    onBowPointer(e.clientY);
+  });
+  rail.addEventListener('pointerup', () => { bowDragging = false; });
+  rail.addEventListener('pointercancel', () => { bowDragging = false; });
+
+  const btnBow = document.getElementById('btn-bow');
+  let holdBow = false;
+  const startHold = (e) => {
+    e.preventDefault();
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    holdBow = true;
+    btnBow.classList.add('hold');
+    injectBow(0.4, state.bowDir);
+  };
+  const endHold = () => { holdBow = false; btnBow.classList.remove('hold'); };
+  btnBow.addEventListener('pointerdown', startHold);
+  btnBow.addEventListener('pointerup', endHold);
+  btnBow.addEventListener('pointerleave', endHold);
+  document.getElementById('btn-pizz').addEventListener('click', () => {
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    pizzicato();
+  });
+  document.getElementById('btn-vib').addEventListener('click', toggleVibrato);
+
+  /* ===== Phone tilt as light bow assist ===== */
+  let phoneOriActive = false;
+  function onPhoneOri(e) {
+    if (!state.playing || !phoneOriActive) return;
+    // gamma magnitude as subtle bow energy when tilting while holding
+    if (!holdBow && !bowDragging) return;
+    const g = e.gamma || 0;
+    const energy = Math.min(0.2, Math.abs(g) / 90 * 0.2);
+    if (energy > 0.04) injectBow(energy * 0.15, g > 0 ? 1 : -1);
+  }
+
+  /* ===== Smart ring ===== */
+  let ringActive = false, ringFrame = 0, ringPrevBeta = null, ringPrevGamma = null;
+  function setupRingBadge() {
+    if (typeof DeviceOrientationEvent === 'undefined') return;
+    const b = document.getElementById('ring-status');
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      b.classList.add('show', 'need');
+      b.textContent = '💍 启用';
+      b.onclick = async () => {
+        try {
+          const p = await DeviceOrientationEvent.requestPermission();
+          if (p === 'granted') {
+            ringActive = true;
+            b.classList.remove('need'); b.classList.add('active');
+            b.textContent = '💍';
+            b.onclick = null;
+          }
+        } catch {}
+      };
+    } else {
+      ringActive = true;
+      b.classList.add('show', 'active');
+      b.textContent = '💍';
+    }
+  }
+  function handleRing(e) {
+    if (!ringActive || !state.playing) return;
+    ringFrame++;
+    if (ringFrame % 8 !== 0) return;
+    const beta = e.beta || 0;
+    const gamma = e.gamma || 0;
+    if (ringPrevBeta === null) {
+      ringPrevBeta = beta; ringPrevGamma = gamma;
+      return;
+    }
+    const dBeta = beta - ringPrevBeta;
+    const dGamma = gamma - ringPrevGamma;
+    ringPrevBeta = beta; ringPrevGamma = gamma;
+    if (Math.abs(dBeta) > 20 || Math.abs(dGamma) > 20) {
+      toggleVibrato();
+      return;
+    }
+    if (Math.abs(dGamma) > 5) {
+      selectString(state.stringIdx + (dGamma > 0 ? 1 : -1));
+      return;
+    }
+    if (Math.abs(dBeta) > 5) {
+      selectPos(state.posIdx + (dBeta > 0 ? 1 : -1));
+    }
+  }
+
+  /* ===== Smart cane ===== */
+  let caneActive = false, caneFrame = 0, caneLastAccel = { x: 0, y: 0, z: 0 };
+  let canePrevGamma = null, caneCooldown = 0, caneBowing = false;
+  function setupCaneBadge() {
+    if (typeof DeviceMotionEvent === 'undefined') return;
+    const b = document.getElementById('cane-status');
+    if (typeof DeviceMotionEvent.requestPermission === 'function') {
+      b.classList.add('show', 'need');
+      b.textContent = '🦯 启用';
+      b.onclick = async () => {
+        try {
+          const p = await DeviceMotionEvent.requestPermission();
+          if (p === 'granted') {
+            caneActive = true;
+            b.classList.remove('need'); b.classList.add('active');
+            b.textContent = '🦯';
+            b.onclick = null;
+          }
+        } catch {}
+      };
+    } else {
+      caneActive = true;
+      b.classList.add('show', 'active');
+      b.textContent = '🦯';
+    }
+  }
+  function handleCane(e) {
+    if (!caneActive || !state.playing) return;
+    caneFrame++;
+    if (caneFrame % 6 !== 0) return;
+    const a = e.accelerationIncludingGravity || e.acceleration || { x: 0, y: 0, z: 0 };
+    const ax = a.x || 0, ay = a.y || 0, az = a.z || 0;
+    const dax = Math.abs(ax - caneLastAccel.x);
+    const day = Math.abs(ay - caneLastAccel.y);
+    const daz = Math.abs(az - caneLastAccel.z);
+    caneLastAccel = { x: ax, y: ay, z: az };
+    const now = performance.now();
+    if (now < caneCooldown) return;
+
+    // tap → pizzicato
+    if (dax > 8 || day > 8 || daz > 8) {
+      caneCooldown = now + 280;
+      ensureAudio();
+      if (ctx.state === 'suspended') ctx.resume();
+      pizzicato();
+      return;
+    }
+
+    // Continuous bow from rotation-rate magnitude (not pulse inject)
+    const rot = e.rotationRate || {};
+    const gamma = rot.gamma || 0;
+    const betaR = rot.beta || 0;
+    const rate = Math.max(Math.abs(gamma), Math.abs(betaR));
+    if (rate > 1.2) {
+      ensureAudio();
+      if (ctx.state === 'suspended') ctx.resume();
+      const dir = gamma >= 0 ? 1 : -1;
+      // Set energy from speed — tick() will not decay while caneBowing
+      state.bowDir = dir;
+      state.bow = Math.min(1, rate / 28);
+      caneBowing = true;
+      applyBow();
+      updateBowVisual();
+    } else {
+      caneBowing = false;
+    }
+    canePrevGamma = gamma;
+  }
+
+  /* ===== Start / sensors ===== */
+  async function requestSensors() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function') {
+        const p = await DeviceOrientationEvent.requestPermission();
+        if (p === 'granted') {
+          ringActive = true; phoneOriActive = true;
+          const rb = document.getElementById('ring-status');
+          rb.classList.add('show', 'active'); rb.classList.remove('need');
+          rb.textContent = '💍'; rb.onclick = null;
+        }
+      } else if (typeof DeviceOrientationEvent !== 'undefined') {
+        ringActive = true; phoneOriActive = true;
+      }
+      if (typeof DeviceMotionEvent !== 'undefined' &&
+          typeof DeviceMotionEvent.requestPermission === 'function') {
+        const p = await DeviceMotionEvent.requestPermission();
+        if (p === 'granted') {
+          caneActive = true;
+          const cb = document.getElementById('cane-status');
+          cb.classList.add('show', 'active'); cb.classList.remove('need');
+          cb.textContent = '🦯'; cb.onclick = null;
+        }
+      } else if (typeof DeviceMotionEvent !== 'undefined') {
+        caneActive = true;
+      }
+    } catch {}
+  }
+
+  document.getElementById('btn-sensors').addEventListener('click', requestSensors);
+
+  document.getElementById('btn-start').addEventListener('click', async () => {
+    ensureAudio();
+    if (ctx.state === 'suspended') await ctx.resume();
+    state.playing = true;
+    setFreq(currentMidi(), 0.01);
+    applyBow();
+    document.getElementById('start').classList.add('hidden');
+    document.getElementById('play').classList.add('on');
+    setupRingBadge();
+    setupCaneBadge();
+    syncUI();
+    window.addEventListener('deviceorientation', (e) => { handleRing(e); onPhoneOri(e); });
+    window.addEventListener('devicemotion', handleCane);
+  });
+
+  /* ===== Keyboard ===== */
+  const keysHeld = new Set();
+  window.addEventListener('keydown', (e) => {
+    if (!state.playing) return;
+    if (keysHeld.has(e.code)) return;
+    keysHeld.add(e.code);
+    ensureAudio();
+    if (ctx.state === 'suspended') ctx.resume();
+    if (e.code === 'ArrowLeft') selectString(state.stringIdx - 1);
+    else if (e.code === 'ArrowRight') selectString(state.stringIdx + 1);
+    else if (e.code === 'ArrowUp') selectPos(state.posIdx - 1);
+    else if (e.code === 'ArrowDown') selectPos(state.posIdx + 1);
+    else if (e.code === 'Space') { e.preventDefault(); holdBow = true; injectBow(0.5, state.bowDir); }
+    else if (e.code === 'KeyP') pizzicato();
+    else if (e.code === 'KeyV') toggleVibrato();
+    else if (e.code >= 'Digit1' && e.code <= 'Digit4') selectString(Number(e.code.slice(-1)) - 1);
+    else if (e.code >= 'Digit5' && e.code <= 'Digit8') selectPos(Number(e.code.slice(-1)) - 5);
+  });
+  window.addEventListener('keyup', (e) => {
+    keysHeld.delete(e.code);
+    if (e.code === 'Space') holdBow = false;
+  });
+
+  /* ===== Frame loop ===== */
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (holdBow && state.playing) injectBow(0.12 * (dt / 0.016), state.bowDir);
+    else if (caneBowing && state.playing) applyBow();
+    else if (!bowDragging) decayBow(dt);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // Expose for tests / debug
+  window.__airViolin = { state, currentMidi, midiToFreq, STRINGS, POS_SEMIS };
+})();
+</script>
+</body>
+</html>
